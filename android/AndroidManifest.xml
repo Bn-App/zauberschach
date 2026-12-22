@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="de.zauberschach.spiel">
+  <uses-permission android:name="android.permission.VIBRATE"/>
+  <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
+  <application android:label="@string/app" android:icon="@mipmap/icon" android:theme="@style/Spiel" android:appCategory="game" android:allowBackup="true" android:hardwareAccelerated="true" android:resizeableActivity="true" android:enableOnBackInvokedCallback="false">
+    <activity android:name=".Spiel" android:exported="true" android:launchMode="singleTask" android:screenOrientation="fullUser"
+      android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboard|keyboardHidden|navigation|uiMode|fontScale|layoutDirection|locale">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+  </application>
+</manifest>

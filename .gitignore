@@ -1,0 +1,11 @@
+node_modules/
+android/out/
+# Signaturschlüssel: niemals veröffentlichen
+android/schluessel.*
+*.jks
+*.keystore
+dist/
+Zauberschach-Projekt.zip
+.view.js
+.app.src.js
+dev.sh
