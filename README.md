@@ -3,7 +3,7 @@
 3D-Schach mit lebendigen Figuren, gebaut mit three.js. Wird eine Figur geschlagen, zoomt die Kamera auf den Zweikampf, und jede Figur kämpft mit ihrer eigenen Waffe.
 
 - **Schach:** zu zweit an einem Gerät oder gegen den Computer
-- **Seelenjagd:** Als Held über wechselnde Bretter ziehen, Seelen als Karten sammeln, im richtigen Moment tippen, drei Endgegner besiegen
+- **Seelenjagd (Roguelite):** Als Held über wechselnde Bretter ziehen, Seelen als Karten sammeln, im richtigen Moment tippen, drei Endgegner besiegen
 
 ## Spielen
 
