@@ -85,10 +85,12 @@ const KEY = 'zauberschach.v1';
 const state = () => ({ m: chess.history({ verbose: true }).map(m => m.from + m.to + (m.promotion || '')), cfg, clocks, over, tilt: cam.tilt });
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state())); } catch (e) { } }
 function load(o) { if (!o) return; for (const k in OPT) if (typeof o.cfg?.[k] === typeof OPT[k]) cfg[k] = o.cfg[k]; if (o.tilt > .05 && o.tilt < 1.2) cam.tilt = o.tilt; try { for (const m of o.m || []) lastMove = chess.move({ from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] }); } catch (e) { } if (o.clocks) clocks = { w: +o.clocks.w || 0, b: +o.clocks.b || 0 }; over = o.over || null; }
-function openMenu() { if (run.on) return runPause(); menuOn = true; turnAt = 0; thinkId++; thinking = false; if (!playing) locked = true; if (sel) select(null); document.body.classList.add('menu'); menuState(); }
+let draft = {}; // Auswahl für die nächste Partie, gilt erst beim Start
+function page(n) { if (n === 'setup') draft = { opp: cfg.opp, lvl: cfg.lvl, me: cfg.me, view: cfg.view, clock: cfg.clock }; $('panel').dataset.pg = n; $('panel').scrollTop = 0; menuState(); }
+function openMenu() { if (run.on) return runPause(); $('panel').dataset.pg = 'home'; menuOn = true; turnAt = 0; thinkId++; thinking = false; if (!playing) locked = true; if (sel) select(null); document.body.classList.add('menu'); menuState(); }
 function closeMenu() { menuOn = false; document.body.classList.remove('menu'); }
 function menuState() {
-  const h = chess.history(), run = h.length && !over; $('cont').hidden = !run; $('resign').hidden = !run; $('draw').hidden = !run || solo(); document.querySelectorAll('[data-if]').forEach(e => e.hidden = (e.dataset.if === 'cpu') !== solo()); $('newg').classList.toggle('pri', !run); document.querySelectorAll('[data-o]').forEach(b => b.setAttribute('aria-pressed', String(cfg[b.dataset.o]) === b.dataset.v)); let t = ''; h.forEach((s, i) => { t += (i % 2 ? ' ' : (i ? '   ' : '') + (i / 2 + 1) + '. ') + de(s); }); $('moves').textContent = t || 'Noch kein Zug gespielt.'; $('mvc').textContent = h.length ? `Zugliste (${Math.ceil(h.length / 2)})` : 'Zugliste';
+  const h = chess.history(), run = h.length && !over; $('cont').hidden = !run; $('resign').hidden = !run; $('draw').hidden = !run || solo(); $('mvd').hidden = !h.length; $('acts').hidden = !run; $('lose').hidden = !run; const from = b => b.closest('.pg').dataset.pg === 'setup' ? draft : cfg; document.querySelectorAll('[data-if]').forEach(e => { const [a, b] = e.dataset.if.split('-'); e.hidden = b ? !run || b !== cfg.opp : a !== draft.opp; }); $('newg').classList.toggle('pri', !run); document.querySelectorAll('[data-o]').forEach(b => b.setAttribute('aria-pressed', String(from(b)[b.dataset.o]) === b.dataset.v)); let t = ''; h.forEach((s, i) => { t += (i % 2 ? ' ' : (i ? '   ' : '') + (i / 2 + 1) + '. ') + de(s); }); $('moves').textContent = t || 'Noch kein Zug gespielt.'; $('mvc').textContent = h.length ? `Zugliste (${Math.ceil(h.length / 2)})` : 'Zugliste';
 }
 function applyCfg() { ecoMode(cfg.eco); document.body.dataset.view = vw(); document.body.classList.toggle('mineb', solo() && cfg.me === 'b'); snd.set(cfg.sound); glyphs(cfg.sym); }
 let glyphTex; const glyphSprites = new Set();
@@ -115,12 +117,12 @@ let wl; async function keepAwake() { try { wl = await navigator.wakeLock?.reques
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (!menuOn) keepAwake(); snd.ctx?.resume?.(); } else { save(); snd.ctx?.suspend?.(); } });
 function bindUI() {
   if (inApp) $('full').hidden = true;
-  const go = f => () => { snd.init(); goFull(); keepAwake(); f(); }; let sure = 0; const N = $('newg');
-  N.onclick = () => { if (chess.history().length && !over && performance.now() - sure > 3500) { sure = performance.now(); N.textContent = 'Laufende Partie verwerfen?'; setTimeout(() => N.textContent = 'Neue Partie', 3500); return; } sure = 0; N.textContent = 'Neue Partie'; go(newGame)(); };
+  const go = f => () => { snd.init(); goFull(); keepAwake(); f(); }; for (const [id, n] of [['newg', 'setup'], ['opts', 'opts']]) $(id).onclick = () => { snd.init(); snd.tap(); page(n); }; document.querySelectorAll('.back').forEach(b => b.onclick = () => { snd.tap(); page('home'); });
+  $('startg').onclick = go(() => { Object.assign(cfg, draft); applyCfg(); cam.az = 0; newGame(); });
   $('cont').onclick = go(() => { figures.length ? enter() : newGame(); }); $('resign').onclick = async () => { if (playing) { enter(); return; } closeMenu(); const t = solo() ? cfg.me : chess.turn(); locked = true; await wait(.6); await kingFalls(figures.find(f => f.type === 'k' && f.color === t), t === 'w' ? 'b' : 'w'); finish(t === 'w' ? 'b' : 'w', 'Aufgabe'); }; $('draw').onclick = () => { closeMenu(); finish(null, 'Vereinbart'); }; $('full').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else goFull(); };
   $('hunt').onclick = go(runHub); bindRun();
   document.querySelectorAll('.m').forEach(b => b.onclick = () => { snd.tap(); openMenu(); }); document.querySelectorAll('.u').forEach(b => b.onclick = undo); document.querySelectorAll('.again').forEach(b => b.onclick = newGame);
-  $('panel').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b) return; const k = b.dataset.o, v = b.dataset.v; const oc = cfg.clock; cfg[k] = v === 'true' ? true : v === 'false' ? false : v; if (k === 'clock' && oc !== v) clocks = { w: CLOCK[v]?.t || 0, b: CLOCK[v]?.t || 0 }; snd.init(); applyCfg(); snd.tap(); menuState(); hud(); cam.az = 0; if (k === 'opp' || k === 'me') cam.fit(); save(); });
+  $('panel').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b) return; const k = b.dataset.o, v = b.dataset.v; if (b.closest('.pg').dataset.pg === 'setup') { draft[k] = v; snd.init(); snd.tap(); return menuState(); } cfg[k] = v === 'true' ? true : v === 'false' ? false : v; snd.init(); applyCfg(); snd.tap(); menuState(); hud(); cam.az = 0; save(); });
 }
 
 // ───────────────────────── 19. Hauptschleife ─────────────────────────

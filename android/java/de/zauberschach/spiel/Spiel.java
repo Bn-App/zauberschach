@@ -102,6 +102,6 @@ public class Spiel extends Activity {
 
   /** Zurück öffnet erst das Menü, vom Menü aus verlässt es das Spiel. */
   @Override public void onBackPressed() {
-    web.evaluateJavascript("document.body.classList.contains('menu')||!document.body.classList.contains('ready')?1:(document.querySelector('.m')?.click(),0)", v -> { if ("1".equals(v)) moveTaskToBack(true); });
+    web.evaluateJavascript("document.body.classList.contains('menu')&&document.getElementById('panel').dataset.pg!=='home'?(document.querySelector('.back').click(),0):document.body.classList.contains('menu')||!document.body.classList.contains('ready')?1:(document.querySelector('.m')?.click(),0)", v -> { if ("1".equals(v)) moveTaskToBack(true); });
   }
 }

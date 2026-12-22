@@ -24,8 +24,8 @@ svg{width:18px;height:18px;flex:none}svg.w path{fill:#e9e4d6}svg.b path{fill:#26
 .duel .p,.menu .p,body:not(.ready) .p{opacity:0;pointer-events:none}
 #panel{position:fixed;inset:0;overflow-y:auto;display:none;touch-action:pan-y;background:linear-gradient(#0000 0,#0000 26vh,#0a0b0ee6 52vh)}
 .menu #panel{display:block}
-#in{max-width:620px;margin:0 auto;padding:max(7vh,28px) 18px 26px;display:grid;gap:14px}
-h1{font:500 clamp(58px,14vw,104px)/.9 "Grenze Gotisch",Georgia,serif;margin:0 0 clamp(80px,27vh,300px);text-align:center;color:#f3eee0;text-shadow:0 2px 24px #000c}
+#in{max-width:620px;min-height:100%;margin:0 auto;padding:max(7vh,28px) 18px 26px;display:flex;flex-direction:column}.pg{display:none;gap:14px;margin-top:auto}#panel[data-pg=home] .pg[data-pg=home],#panel[data-pg=setup] .pg[data-pg=setup],#panel[data-pg=opts] .pg[data-pg=opts]{display:grid}#panel:not([data-pg=home]) h1{display:none}#panel:not([data-pg=home]){background:linear-gradient(#0a0b0e66,#0a0b0ee6 38vh)}.pg h2{margin:0 0 4px;font:600 40px/1 "Grenze Gotisch",Georgia,serif}.opp button{min-height:84px;display:grid;align-content:center;gap:2px;padding:8px}.opp b{font-size:20px}.opp small{font-size:15px;color:var(--dim)}.opp [aria-pressed=true]{background:var(--ivory);color:#17181b}.opp [aria-pressed=true] small{color:#4d4b44}
+h1{font:500 clamp(58px,14vw,104px)/.9 "Grenze Gotisch",Georgia,serif;margin:0 0 28px;text-align:center;color:#f3eee0;text-shadow:0 2px 24px #000c}
 .pri{background:var(--ruby);border-color:#d8534a}.pri:active{background:#7d0f12}.row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}[hidden]{display:none!important}
 .big{min-height:56px;font-size:20px}
 .o{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:10px}.o>span{color:#cfcbbe}
@@ -72,26 +72,43 @@ body:has(#sheet.on) #rh{opacity:0}.run #toast{display:block;position:fixed;top:6
 <div class="end" id="e2"><b></b><span></span><button class="pri again">Neue Partie</button></div>
 <div class="end" id="e1"><b></b><span></span><button class="pri again">Neue Partie</button></div>
 <div id="promo"><div></div></div>
-<main id="panel"><div id="in">
+<main id="panel" data-pg="home"><div id="in">
 <h1>Zauberschach</h1>
-<div class="row"><button class="big pri" id="cont">Fortsetzen</button><button class="big" id="newg">Neue Partie</button></div>
+<div class="pg" data-pg="home">
+<button class="big pri" id="cont">Partie fortsetzen</button>
+<button class="big" id="newg">Neue Partie</button>
 <button class="big hunt" id="hunt"><b>Seelenjagd (Roguelite)</b><small>Als Held über fremde Bretter ziehen</small></button>
-<div class="o"><span>Gegner</span><div class="sg"><button data-o="opp" data-v="human">Mensch</button><button data-o="opp" data-v="cpu">Computer</button></div></div>
+<div class="row" id="acts"><button id="resign">Aufgeben</button><button id="draw">Remis</button></div>
+<button id="opts">Einstellungen</button>
+<details id="mvd"><summary id="mvc">Zugliste</summary><p id="moves"></p></details>
+</div>
+<div class="pg" data-pg="setup">
+<h2>Neue Partie</h2>
+<div class="row opp"><button data-o="opp" data-v="human"><b>Zu zweit</b><small>Am selben Gerät</small></button><button data-o="opp" data-v="cpu"><b>Computer</b><small>Allein spielen</small></button></div>
 <div class="o" data-if="cpu"><span>Spielstärke</span><div class="sg"><button data-o="lvl" data-v="1" aria-label="Stufe 1, sehr leicht">1</button><button data-o="lvl" data-v="2" aria-label="Stufe 2, leicht">2</button><button data-o="lvl" data-v="3" aria-label="Stufe 3, mittel">3</button><button data-o="lvl" data-v="4" aria-label="Stufe 4, schwer">4</button><button data-o="lvl" data-v="5" aria-label="Stufe 5, sehr schwer">5</button></div></div>
 <div class="o" data-if="cpu"><span>Du spielst</span><div class="sg"><button data-o="me" data-v="w">Weiß</button><button data-o="me" data-v="b">Schwarz</button></div></div>
 <div class="o" data-if="human"><span>Ansicht</span><div class="sg"><button data-o="view" data-v="table">Am Tisch</button><button data-o="view" data-v="turn">Weitergeben</button><button data-o="view" data-v="fix">Fest</button></div></div>
 <p class="hp" data-if="human">Am Tisch: Handy flach zwischen euch legen. Die Figuren neigen sich immer zu dem, der am Zug ist.</p>
-<div class="o"><span>Zweikämpfe</span><div class="sg"><button data-o="duel" data-v="full">Ganz</button><button data-o="duel" data-v="fast">Kurz</button><button data-o="duel" data-v="off">Ohne Zoom</button></div></div>
 <div class="o"><span>Bedenkzeit</span><div class="sg"><button data-o="clock" data-v="">Keine</button><button data-o="clock" data-v="5">5 min</button><button data-o="clock" data-v="10">10 min</button><button data-o="clock" data-v="15">15+10</button><button data-o="clock" data-v="30">30 min</button></div></div>
+<p class="hp" id="lose">Deine laufende Partie wird dabei beendet.</p>
+<button class="big pri" id="startg">Partie beginnen</button>
+<button class="back">Zurück</button>
+</div>
+<div class="pg" data-pg="opts">
+<h2>Einstellungen</h2>
+<div class="o" data-if="run-cpu"><span>Spielstärke</span><div class="sg"><button data-o="lvl" data-v="1" aria-label="Stufe 1, sehr leicht">1</button><button data-o="lvl" data-v="2" aria-label="Stufe 2, leicht">2</button><button data-o="lvl" data-v="3" aria-label="Stufe 3, mittel">3</button><button data-o="lvl" data-v="4" aria-label="Stufe 4, schwer">4</button><button data-o="lvl" data-v="5" aria-label="Stufe 5, sehr schwer">5</button></div></div>
+<div class="o" data-if="run-human"><span>Ansicht</span><div class="sg"><button data-o="view" data-v="table">Am Tisch</button><button data-o="view" data-v="turn">Weitergeben</button><button data-o="view" data-v="fix">Fest</button></div></div>
+<div class="o"><span>Zweikämpfe</span><div class="sg"><button data-o="duel" data-v="full">Ganz</button><button data-o="duel" data-v="fast">Kurz</button><button data-o="duel" data-v="off">Ohne Zoom</button></div></div>
 <div class="o"><span>Zugfelder</span><div class="sg"><button data-o="hints" data-v="true">Zeigen</button><button data-o="hints" data-v="false">Aus</button></div></div>
 <div class="o"><span>Symbole</span><div class="sg"><button data-o="sym" data-v="true">Zeigen</button><button data-o="sym" data-v="false">Aus</button></div></div>
 <div class="o"><span>Ton</span><div class="sg"><button data-o="sound" data-v="true">An</button><button data-o="sound" data-v="false">Aus</button></div></div>
 <div class="o"><span>Akku sparen</span><div class="sg"><button data-o="eco" data-v="true">An</button><button data-o="eco" data-v="false">Aus</button></div></div>
 <div class="o"><span>Vibration</span><div class="sg"><button data-o="haptic" data-v="true">An</button><button data-o="haptic" data-v="false">Aus</button></div></div>
-<details><summary id="mvc">Zugliste</summary><p id="moves"></p></details>
-<p class="cr">Klänge: bearbeitete Aufnahmen aus <a href="https://www.wildfiregames.com" target="_blank" rel="noopener">0 A.D. von Wildfire Games</a> und <a href="https://flarerpg.org" target="_blank" rel="noopener">Flare von Clint Bellanger u.&nbsp;a.</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a></p>
-<div class="row"><button id="resign">Aufgeben</button><button id="draw">Remis</button><button id="full">Vollbild</button></div>
+<button id="full">Vollbild</button>
 <p class="hp">Tippe eine Figur an, dann das Zielfeld. Ziehen neigt das Brett, zwei Finger zoomen, Doppeltippen neben das Brett setzt die Ansicht zurück.</p>
+<p class="cr">Klänge: bearbeitete Aufnahmen aus <a href="https://www.wildfiregames.com" target="_blank" rel="noopener">0 A.D. von Wildfire Games</a> und <a href="https://flarerpg.org" target="_blank" rel="noopener">Flare von Clint Bellanger u.&nbsp;a.</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a></p>
+<button class="big pri back">Fertig</button>
+</div>
 </div></main>
 <div id="rt"><b></b><span id="rsh"></span><button class="ic" id="rm" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
 <div id="tags"></div><div id="vs"></div><div id="hint"></div><div id="pips"></div><div id="toast" role="status"></div>
